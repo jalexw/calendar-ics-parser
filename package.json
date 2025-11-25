@@ -1,6 +1,6 @@
 {
   "name": "@jalexw/calendar-ics-parser",
-  "version": "0.0.10",
+  "version": "0.0.11",
   "private": false,
   "repository": "https://github.com/jalexw/calendar-ics-parser.git",
   "license": "MIT",

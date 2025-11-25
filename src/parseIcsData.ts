@@ -1,4 +1,6 @@
 import type { ParsedIcsData } from "@/types/ParsedIcsData";
+export type { ParsedIcsData } from "@/types/ParsedIcsData";
+
 import type { IcsCalendar } from "@/types/IcsCalendar";
 import type { IcsEvent } from "@/types/IcsEvent";
 import { icsCalendarSchema } from "@/types/IcsCalendar";
