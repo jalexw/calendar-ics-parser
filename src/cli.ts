@@ -109,8 +109,6 @@ async function runCalendarIcsParserCLI(argv: readonly string[]): Promise<void> {
   await cli.parseAsync(argv);
 }
 
-export { runCalendarIcsParserCLI, runCalendarIcsParserCLI as default };
-
 if (require.main === module) {
   runCalendarIcsParserCLI(process.argv)
     .then((): void => {
@@ -121,3 +119,5 @@ if (require.main === module) {
       process.exit(1);
     });
 }
+
+export default runCalendarIcsParserCLI;

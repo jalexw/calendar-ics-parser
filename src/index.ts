@@ -5,13 +5,10 @@
  * Supports parsing VEVENT, VTODO, VJOURNAL, VFREEBUSY, and VTIMEZONE components.
  */
 
-import runCalendarIcsParserCLI from "./cli";
+import cli from "./cli";
 
 // Main parsing function
 export { default as parseIcsData } from "./parseIcsData";
-
-// CLI interface
-export { runCalendarIcsParserCLI } from "./cli";
 
 // Core types
 export type { ParsedIcsData } from "./types/ParsedIcsData";
@@ -60,7 +57,7 @@ export {
 export { default as readUtf8 } from "./readUtf8";
 
 if (require.main === module) {
-  runCalendarIcsParserCLI(process.argv)
+  cli(process.argv)
     .then((): void => {
       process.exit(0);
     })
@@ -70,4 +67,4 @@ if (require.main === module) {
     });
 }
 
-export default runCalendarIcsParserCLI;
+export default cli;

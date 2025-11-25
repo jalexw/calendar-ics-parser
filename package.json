@@ -1,6 +1,6 @@
 {
   "name": "@jalexw/calendar-ics-parser",
-  "version": "0.0.9",
+  "version": "0.0.10",
   "private": false,
   "repository": "https://github.com/jalexw/calendar-ics-parser.git",
   "license": "MIT",
@@ -8,7 +8,7 @@
     "cli": "bun run src/cli.ts",
     "test": "bun test",
     "build:cjs": "bun build ./src/index.ts --outfile ./dist-cjs/index.cjs --format cjs --target node",
-    "build:esm": "bun run ./build-esm.ts",
+    "build:esm": "bun run ./build-esm.js",
     "build:types": "tsc --project tsconfig.json",
     "build": "bun run build:types && bun run build:cjs && bun run build:esm"
   },
