@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 
-const jalexwCalendarIcsParser = require("@jalexw/calendar-ics-parser");
+// Load the built CommonJS bundle by path, so this works however the package
+// is installed (locally, globally, or run via npx).
+const { runCalendarIcsParserCLI } = require("./dist-cjs/index.cjs");
 
-async function run() {
-  await jalexwCalendarIcsParser.runCalendarIcsParserCLI(process.argv);
-}
-
-run(process.argv)
+runCalendarIcsParserCLI(process.argv)
   .then(() => {
-    process.exit(0);
+    // Set the exit code instead of calling process.exit(), which can cut off
+    // output that is still being written to a pipe.
+    process.exitCode = 0;
   })
   .catch((e) => {
     console.error("Error running @jalexw/calendar-ics-parser: ", e);
-    process.exit(1);
+    process.exitCode = 1;
   });

@@ -9,7 +9,7 @@
     "test": "bun test",
     "build:cjs": "bun build ./src/index.ts --outfile ./dist-cjs/index.cjs --format cjs --target node",
     "build:esm": "bun run ./build-esm.js",
-    "build:types": "tsc --project tsconfig.json",
+    "build:types": "tsc --project tsconfig.json && tsc-alias --project tsconfig.json --outDir dist-types",
     "build": "bun run build:types && bun run build:cjs && bun run build:esm"
   },
   "dependencies": {

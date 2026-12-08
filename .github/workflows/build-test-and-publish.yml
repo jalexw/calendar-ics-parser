@@ -23,6 +23,14 @@ jobs:
         run: bun run test
       - name: Build package with Bun
         run: bun run build
+      - name: Smoke test the built CLI bin
+        run: node run-built-cli.cjs transform samples/sample.ics --format json > /dev/null
+      - name: Check type declarations have no unresolved "@/" path aliases
+        run: |
+          if grep -rn --include='*.d.ts' '"@/' dist-types; then
+            echo "::error::dist-types contains '@/' imports that consumers cannot resolve"
+            exit 1
+          fi
       - name: Publish package to NPM registry
         run: bun publish --registry=https://registry.npmjs.org
         env:
