@@ -5,6 +5,7 @@
     "moduleResolution": "Bundler",
     "target": "esnext",
     "module": "ESNext",
+    "rootDir": "./src",
     "declarationDir": "dist-types",
     "emitDeclarationOnly": true,
     "lib": ["ESNext"],
@@ -18,7 +19,6 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "baseUrl": ".",
     "composite": false,
     "noUncheckedIndexedAccess": true
   },
