@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { icsCalendarSchema, type IcsCalendar } from "./IcsCalendar";
+import { icsCalendarSchema, type IcsCalendar } from "./IcsCalendar.js";
 
 const parsedIcsDataSchema = z
   .object({

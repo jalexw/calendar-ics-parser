@@ -25,10 +25,17 @@ jobs:
         run: bun run build
       - name: Smoke test the built CLI bin
         run: node run-built-cli.cjs transform samples/sample.ics --format json > /dev/null
-      - name: Check type declarations have no unresolved "@/" path aliases
+      - name: Check type declarations resolve for consumers
         run: |
+          # "@/" is a tsconfig path alias that only this repo understands.
           if grep -rn --include='*.d.ts' '"@/' dist-types; then
             echo "::error::dist-types contains '@/' imports that consumers cannot resolve"
+            exit 1
+          fi
+          # This is an ESM package, so NodeNext consumers need extensions on
+          # relative imports: write `from "./foo.js"` in src.
+          if grep -rnE --include='*.d.ts' "(from|import\() ?['\"]\.{1,2}/[^'\"]*['\"]" dist-types | grep -vE "\.js['\"]"; then
+            echo "::error::dist-types contains relative imports without a .js extension"
             exit 1
           fi
       - name: Publish package to NPM registry

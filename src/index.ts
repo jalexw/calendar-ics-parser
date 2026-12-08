@@ -5,29 +5,29 @@
  * Supports parsing VEVENT, VTODO, VJOURNAL, VFREEBUSY, and VTIMEZONE components.
  */
 
-import cli from "./cli";
+import cli from "./cli.js";
 
 // Main parsing function
-export { default as parseIcsData } from "./parseIcsData";
+export { default as parseIcsData } from "./parseIcsData.js";
 
 // CLI entry point (also the default export), used by run-built-cli.cjs
-export { default as runCalendarIcsParserCLI } from "./cli";
+export { default as runCalendarIcsParserCLI } from "./cli.js";
 
 // Core types
-export type { ParsedIcsData } from "./types/ParsedIcsData";
+export type { ParsedIcsData } from "./types/ParsedIcsData.js";
 export type {
   IcsCalendar,
   IcsTodo,
   IcsJournal,
   IcsFreeBusy,
   IcsTimezone,
-} from "./types/IcsCalendar";
-export type { IcsEvent } from "./types/IcsEvent";
+} from "./types/IcsCalendar.js";
+export type { IcsEvent } from "./types/IcsEvent.js";
 
 // Zod schemas for validation
-export { parsedIcsDataSchema } from "./types/ParsedIcsData";
-export { icsCalendarSchema } from "./types/IcsCalendar";
-export { icsEventSchema } from "./types/IcsEvent";
+export { parsedIcsDataSchema } from "./types/ParsedIcsData.js";
+export { icsCalendarSchema } from "./types/IcsCalendar.js";
+export { icsEventSchema } from "./types/IcsEvent.js";
 
 // Parsing utilities
 export {
@@ -41,7 +41,7 @@ export {
   splitCommaSeparated,
   formatEventSummary,
   validatePropertyFormat,
-} from "./utils/icsUtils";
+} from "./utils/icsUtils.js";
 
 // Display formatting utilities
 export {
@@ -54,10 +54,10 @@ export {
   formatFreeBusy,
   formatEventsTable,
   formatAsSimpleJson,
-} from "./utils/displayFormatter";
+} from "./utils/displayFormatter.js";
 
 // File reading utility
-export { default as readUtf8 } from "./readUtf8";
+export { default as readUtf8 } from "./readUtf8.js";
 
 if (require.main === module) {
   cli(process.argv)
