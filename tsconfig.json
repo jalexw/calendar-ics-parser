@@ -5,6 +5,7 @@
     "moduleResolution": "Bundler",
     "target": "esnext",
     "module": "ESNext",
+    "rootDir": "./src",
     "declarationDir": "dist-types",
     "emitDeclarationOnly": true,
     "lib": ["ESNext"],
@@ -18,10 +19,17 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "baseUrl": ".",
     "composite": false,
     "noUncheckedIndexedAccess": true
   },
   "include": ["src"],
-  "exclude": ["node_modules", "dist", "dist-types"]
+  "exclude": ["node_modules", "dist", "dist-types"],
+  "tsc-alias": {
+    "replacers": {
+      "declarationImportExtensions": {
+        "enabled": true,
+        "file": "./scripts/tsc-alias-dts-extensions.cjs"
+      }
+    }
+  }
 }

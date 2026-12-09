@@ -10,6 +10,9 @@ import cli from "./cli";
 // Main parsing function
 export { default as parseIcsData } from "./parseIcsData";
 
+// CLI entry point (also the default export), used by run-built-cli.cjs
+export { default as runCalendarIcsParserCLI } from "./cli";
+
 // Core types
 export type { ParsedIcsData } from "./types/ParsedIcsData";
 export type {

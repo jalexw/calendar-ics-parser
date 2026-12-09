@@ -5,26 +5,40 @@ on:
     branches:
       - main
 
-env:
-  BUN_VERSION: 1.3.1
-
 jobs:
   build-test-and-publish:
     name: "Build, test, & publish package"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          # Reads the `packageManager` field from package.json
+          bun-version-file: package.json
       - name: Install dependencies with Bun
         run: bun install
       - name: Run package unit tests with Bun
         run: bun run test
       - name: Build package with Bun
         run: bun run build
+      - name: Smoke test the built CLI bin
+        run: node run-built-cli.cjs transform samples/sample.ics --format json > /dev/null
+      - name: Check type declarations resolve for consumers
+        run: |
+          # "@/" is a tsconfig path alias that only this repo understands.
+          if grep -rn --include='*.d.ts' '"@/' dist-types; then
+            echo "::error::dist-types contains '@/' imports that consumers cannot resolve"
+            exit 1
+          fi
+          # This is an ESM package, so NodeNext consumers need extensions on
+          # relative imports. src stays extensionless; the tsc-alias replacer in
+          # scripts/tsc-alias-dts-extensions.cjs adds them to dist-types.
+          if grep -rnE --include='*.d.ts' "(from|import\() ?['\"]\.{1,2}/[^'\"]*['\"]" dist-types | grep -vE "\.js['\"]"; then
+            echo "::error::dist-types contains relative imports without a .js extension"
+            exit 1
+          fi
       - name: Publish package to NPM registry
         run: bun publish --registry=https://registry.npmjs.org
         env:
