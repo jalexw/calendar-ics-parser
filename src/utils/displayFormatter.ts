@@ -2,15 +2,15 @@
  * Display formatting utilities for parsed calendar data
  */
 
-import type { ParsedIcsData } from "../types/ParsedIcsData.js";
+import type { ParsedIcsData } from "../types/ParsedIcsData";
 import type {
   IcsCalendar,
   IcsTodo,
   IcsJournal,
   IcsFreeBusy,
-} from "../types/IcsCalendar.js";
-import type { IcsEvent } from "../types/IcsEvent.js";
-import { formatIcsDate, parseIcsDate } from "./icsUtils.js";
+} from "../types/IcsCalendar";
+import type { IcsEvent } from "../types/IcsEvent";
+import { formatIcsDate, parseIcsDate } from "./icsUtils";
 
 /**
  * Formats the entire parsed ICS data for display

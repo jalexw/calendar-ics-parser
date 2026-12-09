@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { join, normalize } from "path";
 import { existsSync } from "fs";
-import parseIcsData from "./parseIcsData.js";
-import readUtf8 from "./readUtf8.js";
+import parseIcsData from "./parseIcsData";
+import readUtf8 from "./readUtf8";
 
 const projectRootDir = normalize(join(__dirname, ".."));
 const samplesDir = join(projectRootDir, "samples");

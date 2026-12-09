@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { icsEventSchema, type IcsEvent } from "./IcsEvent.js";
+import { icsEventSchema, type IcsEvent } from "./IcsEvent";
 
 // Calendar scale values
 const calscaleSchema = z.enum([

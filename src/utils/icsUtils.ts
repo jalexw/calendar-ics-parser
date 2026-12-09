@@ -2,7 +2,7 @@
  * Utility functions for parsing ICS calendar data
  */
 
-import type { IcsEvent } from "../types/IcsEvent.js";
+import type { IcsEvent } from "../types/IcsEvent";
 
 /**
  * Unfolds ICS content lines by removing CRLF followed by whitespace

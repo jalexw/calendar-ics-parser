@@ -33,7 +33,8 @@ jobs:
             exit 1
           fi
           # This is an ESM package, so NodeNext consumers need extensions on
-          # relative imports: write `from "./foo.js"` in src.
+          # relative imports. src stays extensionless; the tsc-alias replacer in
+          # scripts/tsc-alias-dts-extensions.cjs adds them to dist-types.
           if grep -rnE --include='*.d.ts' "(from|import\() ?['\"]\.{1,2}/[^'\"]*['\"]" dist-types | grep -vE "\.js['\"]"; then
             echo "::error::dist-types contains relative imports without a .js extension"
             exit 1

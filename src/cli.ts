@@ -1,11 +1,11 @@
 import { Command } from "commander";
-import readUtf8 from "./readUtf8.js";
-import parseIcsData from "./parseIcsData.js";
+import readUtf8 from "./readUtf8";
+import parseIcsData from "./parseIcsData";
 import {
   formatParsedData,
   formatEventsTable,
   formatAsSimpleJson,
-} from "./utils/displayFormatter.js";
+} from "./utils/displayFormatter";
 
 const cli = new Command();
 
