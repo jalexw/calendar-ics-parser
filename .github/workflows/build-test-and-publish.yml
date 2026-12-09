@@ -9,6 +9,13 @@ jobs:
   build-test-and-publish:
     name: "Build, test, & publish package"
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # npm trusted publishing: npm exchanges this workflow's OIDC identity
+      # for a short-lived publish token, so no npm token secret is needed.
+      id-token: write
+      # Publishing to GitHub Packages with GITHUB_TOKEN.
+      packages: write
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -17,6 +24,13 @@ jobs:
         with:
           # Reads the `packageManager` field from package.json
           bun-version-file: package.json
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          # Node 24 ships npm 11, and trusted publishing needs npm >= 11.5.1.
+          node-version: 24
+          # Never restore a dependency cache in a job that can publish.
+          package-manager-cache: false
       - name: Install dependencies with Bun
         run: bun install
       - name: Run package unit tests with Bun
@@ -39,8 +53,48 @@ jobs:
             echo "::error::dist-types contains relative imports without a .js extension"
             exit 1
           fi
-      - name: Publish package to NPM registry
-        run: bun publish --registry=https://registry.npmjs.org
+      - name: Pack package tarball with Bun
+        id: pack
+        run: |
+          tarball="$(bun pm pack --destination "$RUNNER_TEMP/package" --quiet)"
+          {
+            echo "tarball=$tarball"
+            echo "name=$(node -p 'require("./package.json").name')"
+            echo "version=$(node -p 'require("./package.json").version')"
+          } >> "$GITHUB_OUTPUT"
+      # Both publish steps upload the same tarball, and skip a version that is
+      # already on their registry, so a failed run can be re-run safely.
+      - name: Publish to npm with trusted publishing
         env:
-          NPM_PUBLISH_USER: ${{ env.NPM_PUBLISH_USER }}
-          NPM_PUBLISH_TOKEN: ${{ secrets.NPM_PUBLISH_TOKEN }}
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+          PACKAGE_NAME: ${{ steps.pack.outputs.name }}
+          PACKAGE_VERSION: ${{ steps.pack.outputs.version }}
+        run: |
+          if ! printf '11.5.1\n%s\n' "$(npm --version)" | sort --version-sort --check=quiet; then
+            echo "::error::npm $(npm --version) is too old for trusted publishing (needs >= 11.5.1)"
+            exit 1
+          fi
+          if [ "$(npm view "$PACKAGE_NAME@$PACKAGE_VERSION" version 2>/dev/null)" = "$PACKAGE_VERSION" ]; then
+            echo "::notice::$PACKAGE_NAME@$PACKAGE_VERSION is already on npm; skipping"
+            exit 0
+          fi
+          # No token: npm authenticates through the trusted publisher configured
+          # for this repo and workflow file on npmjs.com, and adds provenance.
+          if ! npm publish "$TARBALL"; then
+            echo "::error::npm publish failed. ENEEDAUTH or E404 here means npm rejected this workflow: check the trusted publisher settings for $PACKAGE_NAME on npmjs.com (repository $GITHUB_REPOSITORY, workflow build-test-and-publish.yml)."
+            exit 1
+          fi
+      - name: Publish to GitHub Packages with Bun
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+          PACKAGE_NAME: ${{ steps.pack.outputs.name }}
+          PACKAGE_VERSION: ${{ steps.pack.outputs.version }}
+          GITHUB_PACKAGES_REGISTRY: https://npm.pkg.github.com
+          # Bun sends this token to the registry given by --registry.
+          NPM_CONFIG_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$(bun info "$PACKAGE_NAME@$PACKAGE_VERSION" version --registry "$GITHUB_PACKAGES_REGISTRY" 2>/dev/null)" = "$PACKAGE_VERSION" ]; then
+            echo "::notice::$PACKAGE_NAME@$PACKAGE_VERSION is already on GitHub Packages; skipping"
+            exit 0
+          fi
+          bun publish "$TARBALL" --registry "$GITHUB_PACKAGES_REGISTRY"
